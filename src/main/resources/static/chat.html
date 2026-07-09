@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echo — 聊天</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg-page);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  
+  .chat-container {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    text-align: center;
+  }
+  
+  .avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+  
+  .avatar svg {
+    width: 40px;
+    height: 40px;
+    fill: var(--blue);
+  }
+  
+  h1 {
+    font-size: 20px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+  
+  .account {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+  
+  .user-info {
+    text-align: left;
+    background: var(--bg-input);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  
+  .user-info div {
+    margin-bottom: 8px;
+  }
+  
+  .user-info div:last-child {
+    margin-bottom: 0;
+  }
+  
+  .user-info span {
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 60px;
+    display: inline-block;
+  }
+  
+  .btn-logout {
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    border: none;
+    padding: 10px 24px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+    width: 100%;
+  }
+  
+  .btn-logout:hover {
+    background: rgba(0,0,0,0.06);
+    color: var(--text-primary);
+  }
+  
+  .back-link {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--blue);
+    text-decoration: none;
+  }
+  
+  .back-link:hover {
+    text-decoration: underline;
+  }
+  
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  
+  .btn-primary:hover {
+    background: var(--blue-hover);
+  }
+  </style>
+</head>
+<body>
+
+<div class="chat-container">
+  <div class="avatar">
+    <svg viewBox="0 0 24 24">
+      <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+    </svg>
+  </div>
+  
+  <h1 id="nickname">加载中...</h1>
+  <div class="account" id="accountId"></div>
+  
+  <div class="user-info" id="userInfo">
+    <div><span>ID:</span> <span id="userId"></span></div>
+    <div><span>状态:</span> <span id="status"></span></div>
+    <div><span>EchoID:</span> <span id="echoId"></span></div>
+  </div>
+  
+  <button class="btn-primary" onclick="enterChat()" style="width:100%;margin-bottom:10px">进入聊天</button>
+  <button class="btn-logout" onclick="logout()">退出登录</button>
+  <a href="login.html" class="back-link">返回登录页</a>
+</div>
+
+<script>
+/**
+ * chat.js - Echo Chat 聊天页面脚本
+ * 
+ * 作用：
+ * 1. 从 sessionStorage 获取用户信息
+ * 2. 显示用户信息
+ * 3. 提供退出登录功能
+ */
+
+// 页面加载完成后执行
+document.addEventListener('DOMContentLoaded', () => {
+  // 从 sessionStorage 获取用户信息
+  const userStr = sessionStorage.getItem('user');
+  
+  if (!userStr) {
+    // 没有用户信息，跳转到登录页
+    alert('请先登录');
+    window.location.href = '/login.html';
+    return;
+  }
+  
+  // 解析用户信息
+  const user = JSON.parse(userStr);
+  
+  // 显示用户信息
+  document.getElementById('nickname').textContent = user.nickname || '未知用户';
+  document.getElementById('accountId').textContent = user.accountId || '';
+  document.getElementById('userId').textContent = user.id || '';
+  document.getElementById('echoId').textContent = user.echoId || '未设置';
+  
+  // 显示在线状态
+  const statusEl = document.getElementById('status');
+  if (user.status === 1) {
+    statusEl.textContent = '在线';
+    statusEl.style.color = 'var(--success)';
+  } else {
+    statusEl.textContent = '离线';
+    statusEl.style.color = 'var(--text-placeholder)';
+  }
+  
+  console.log('当前登录用户:', user);
+});
+
+/**
+ * 退出登录
+ * 
+ * 清除 sessionStorage 中的用户信息，跳转到登录页
+ */
+/**
+ * 进入聊天界面
+ * 
+ * 跳转到 index.html，这是实际的聊天界面
+ * 
+ * ===========================================
+ * 【老师讲解】为什么不跳转到根路径 '/'？
+ * ===========================================
+ * IndexController 将根路径 '/' 重定向到 login.html，
+ * 如果跳转到 '/'，用户会被重定向回登录页面，
+ * 所以直接跳转到 index.html。
+ */
+function enterChat() {
+  window.location.href = '/index.html';
+}
+
+function logout() {
+  // 清除用户信息
+  sessionStorage.removeItem('user');
+  sessionStorage.removeItem('token');
+  
+  // 跳转到登录页
+  window.location.href = '/login.html';
+}
+</script>
+</body>
+</html>

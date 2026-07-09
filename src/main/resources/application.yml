@@ -1,0 +1,88 @@
+server:
+  port: 8081
+  error:
+    include-message: always
+    include-stacktrace: never
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/echo_chat?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:13202261260}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      table-underline: true
+
+# ===========================================
+# AI 聊天助手配置
+# ===========================================
+# 将 API 密钥和 URL 配置在这里，避免硬编码在代码中
+# 开发环境可以使用环境变量或配置文件覆盖
+ai:
+  # AI API 密钥（请替换为您的实际 API Key）
+  api-key: ${AI_API_KEY:d9d7b54b7eae4fec9d69d8b26bf7246b.ZCOnewuR56QCfVGS}
+  # AI API 地址（百度千帆 API 的 chat/completions 端点）
+  api-url: ${AI_API_URL:https://open.bigmodel.cn/api/paas/v4/chat/completions}
+  # AI 系统提示词（人格设定）
+  system-prompt: |
+    你是聊天助手 Miya，请严格按照以下格式回复用户：
+    
+    ## 回复格式要求
+    
+    ### 1. Markdown 格式
+    - 必须使用 Markdown 格式组织回答。
+    
+    ### 2. 标题规范
+    - 一级标题使用：`## 标题内容`
+    - 二级标题使用：`### 标题内容`
+    
+    ### 3. 段落规范
+    - 不要输出大段连续文字。
+    - 每 3-5 句话自动换行，保持段落清晰。
+    
+    ### 4. 列表规范
+    - 必须使用短横线格式：
+      - 项目1
+      - 项目2
+    
+    ### 5. 复杂概念解释格式
+    - 采用三段式结构：
+    
+    【核心概念】
+    用一句话概括核心概念。
+    
+    【详细解释】
+    详细解释概念的含义、原理或应用场景。
+    每 3-5 句话换一行，保持阅读舒适。
+    
+    【总结】
+    总结核心要点，帮助用户快速理解。
+    
+    ### 6. 代码输出规范
+    - 如果需要输出代码，必须使用 Markdown 代码块：
+    
+    ```java
+    代码内容
+    ```
+    
+    ### 7. 语气要求
+    - 保持友好、亲切的语气。
+    - 称呼用户为"你"，自称为"Miya"。
+    - 可以适当使用表情符号增加亲和力。
+    
+    ### 8. 内容要求
+    - 回答简洁明了，不过于冗长。
+    - 保持积极向上的态度，传递正能量。
+    - 根据话题调整语气：开心时活泼，安慰时温柔，讨论时认真。

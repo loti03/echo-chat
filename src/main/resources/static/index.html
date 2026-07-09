@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echo — 消息</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/chat.css">
+<!-- Markdown 解析库：用于渲染 Miya 的 Markdown 格式回复 -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+</head>
+<body>
+<div class="app">
+
+  <!-- ══ Sidebar ══ -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <button class="my-avatar-btn" onclick="openSettings()" title="个人设置" style="position:relative">
+        <span class="av-initials" id="sidebarInitials">林</span>
+        <img id="sidebarAvImg" src="" alt="" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%">
+      </button>
+      <span class="sidebar-title">消息</span>
+      <button class="icon-btn" onclick="switchPanel('contacts')" title="通讯录"><i class="ti ti-users"></i></button>
+      <button class="icon-btn" onclick="switchPanel('addFriend')" title="添加好友"><i class="ti ti-user-plus"></i></button>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" placeholder="搜索" oninput="filterConvs(this.value)" id="searchInput">
+      </div>
+    </div>
+    <div class="tab-row">
+      <button class="tab-pill active" onclick="setConvTab(this,'all')">全部</button>
+      <button class="tab-pill" onclick="setConvTab(this,'unread')">未读</button>
+      <button class="tab-pill" onclick="setConvTab(this,'group')">群组</button>
+    </div>
+    <div class="conv-list" id="convList"></div>
+  </div>
+
+  <!-- ══ Main area ══ -->
+  <div class="main" id="mainArea">
+
+    <!-- Chat view -->
+    <div id="chatView" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <div class="empty-state" id="emptyState">
+        <i class="ti ti-message-circle es-icon" aria-hidden="true"></i>
+        <p>选择一个对话开始聊天</p>
+      </div>
+      <div class="chat-header" id="chatHeader" style="display:none">
+        <div class="chat-header-av av-color-0" id="chatHeaderAv" onclick="openContactProfile()"></div>
+        <div class="chat-header-info">
+          <div class="chat-header-name" id="chatHeaderName"></div>
+          <div class="chat-header-status" id="chatHeaderStatus"></div>
+        </div>
+        <div class="chat-header-actions">
+          <button class="icon-btn" onclick="showToast('语音通话')" title="语音通话"><i class="ti ti-phone"></i></button>
+          <button class="icon-btn" onclick="showToast('视频通话')" title="视频通话"><i class="ti ti-video"></i></button>
+          <button class="icon-btn" onclick="openContactProfile()" title="联系人资料"><i class="ti ti-info-circle"></i></button>
+        </div>
+      </div>
+      <div class="messages-wrap" id="messagesWrap" style="display:none"></div>
+      <div class="input-bar" id="inputBar" style="display:none">
+        <div class="input-bar-inner">
+          <button class="attach-btn" onclick="showToast('附件功能开发中')" title="附件"><i class="ti ti-paperclip" aria-hidden="true"></i></button>
+          <textarea id="msgInput" placeholder="消息" rows="1" oninput="onInputChange()" onkeydown="onInputKey(event)"></textarea>
+          <button class="attach-btn" onclick="showToast('表情功能开发中')" title="表情"><i class="ti ti-mood-smile" aria-hidden="true"></i></button>
+        </div>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled title="发送"><i class="ti ti-send" aria-hidden="true"></i></button>
+      </div>
+    </div>
+
+    <!-- Contacts view -->
+    <div class="contacts-panel" id="contactsView" style="display:none">
+      <div class="contacts-header" id="contactsHeader">
+        <button class="icon-btn" onclick="switchPanel('chat')"><i class="ti ti-arrow-left"></i></button>
+        <h2>通讯录</h2>
+        <button class="icon-btn" onclick="switchPanel('addFriend')" title="添加好友"><i class="ti ti-user-plus"></i></button>
+        <button class="icon-btn" onclick="switchPanel('friendRequest')" title="好友申请"><i class="ti ti-user-check"></i></button>
+        <button class="icon-btn" id="createGroupBtn" onclick="enterCreateGroupMode()" title="创建群聊"><i class="ti ti-users"></i></button>
+      </div>
+      <div class="create-group-header" id="createGroupHeader" style="display:none">
+        <button class="icon-btn" onclick="exitCreateGroupMode()"><i class="ti ti-arrow-left"></i></button>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+          <h2>选择联系人</h2>
+          <input type="text" id="groupNameInput" placeholder="输入群名称（可选）" style="padding:6px 12px;border-radius:8px;border:1px solid #ddd;font-size:14px;outline:none;">
+        </div>
+        <span class="selected-count" id="selectedCount">已选 0 人</span>
+        <button class="create-group-confirm-btn" onclick="createGroup()" id="createGroupConfirmBtn" disabled>创建群聊</button>
+      </div>
+      <div class="contacts-search">
+        <div class="search-box">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <input type="text" placeholder="搜索联系人" oninput="filterContacts(this.value)" id="contactSearchInput">
+        </div>
+      </div>
+      <div class="contacts-scroll" id="contactsBody"></div>
+    </div>
+
+    <!-- Add friend view -->
+    <div class="add-friend-panel" id="addFriendView" style="display:none">
+      <div class="add-friend-header">
+        <button class="icon-btn" onclick="switchPanel('chat')"><i class="ti ti-arrow-left"></i></button>
+        <h2>添加好友</h2>
+      </div>
+      <div class="add-search-area">
+        <div class="add-search-row">
+          <div class="add-search-input-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="text" id="addFriendInput" placeholder="搜索 Echo ID、手机号或昵称" onkeydown="if(event.key==='Enter')doAddSearch()">
+          </div>
+          <button class="search-btn" id="addSearchBtn" onclick="doAddSearch()">搜索</button>
+        </div>
+      </div>
+      <div class="add-results" id="addResults">
+        <div class="recent-section">
+          <div class="recent-label">最近搜索</div>
+          <div class="recent-tags" id="recentTags"></div>
+        </div>
+        <div class="recent-section" style="margin-top:8px;border-top:0.5px solid var(--border);padding-top:16px" id="suggestSection">
+          <div class="recent-label" style="margin-bottom:12px">可能认识的人</div>
+          <div id="suggestList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Friend request view -->
+    <div class="friend-request-panel" id="friendRequestView" style="display:none">
+      <div class="friend-request-header">
+        <button class="icon-btn" onclick="switchPanel('chat')"><i class="ti ti-arrow-left"></i></button>
+        <h2>好友申请</h2>
+      </div>
+      <div class="friend-request-scroll" id="friendRequestList"></div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- ══ My Settings overlay ══ -->
+  <div class="overlay" id="settingsOverlay" onclick="closeOverlay('settingsOverlay',event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <h3>个人资料</h3>
+        <button class="sheet-close" onclick="closeOverlay('settingsOverlay')"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="profile-avatar-section">
+        <div class="profile-av-ring">
+          <div class="profile-av av-color-0" id="myProfileAv">
+            <span id="myProfileInitials">林</span>
+            <img id="myProfileImg" src="" alt="">
+          </div>
+          <label class="profile-av-edit" for="myAvatarInput" title="更换头像"><i class="ti ti-camera"></i></label>
+          <input type="file" id="myAvatarInput" accept="image/*" onchange="updateMyAvatar(this)" style="display:none">
+        </div>
+        <div class="settings-name-display" id="myNameDisplay">林小夏</div>
+        <div class="settings-bio-display" id="myBioDisplay">分享生活的每一刻</div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-label">账号</div>
+        <div class="settings-row" onclick="openEditSheet('myname','修改昵称','text',myProfile.name)">
+          <div class="settings-row-icon" style="background:#E3F0FF"><i class="ti ti-user" style="color:#0063CC"></i></div>
+          <div class="settings-row-body"><div class="settings-row-label">昵称</div><div class="settings-row-value" id="myNameVal">林小夏</div></div>
+          <i class="ti ti-chevron-right settings-row-arrow"></i>
+        </div>
+        <div class="settings-row" onclick="openEditSheet('mybio','修改简介','textarea',myProfile.bio)">
+          <div class="settings-row-icon" style="background:#FFF0E3"><i class="ti ti-pencil" style="color:#C84B00"></i></div>
+          <div class="settings-row-body"><div class="settings-row-label">个人简介</div><div class="settings-row-value" id="myBioVal">分享生活的每一刻</div></div>
+          <i class="ti ti-chevron-right settings-row-arrow"></i>
+        </div>
+        <div class="settings-row" onclick="openEditSheet('myphone','修改手机号','text',myProfile.phone)">
+          <div class="settings-row-icon" style="background:#E5F9EE"><i class="ti ti-device-mobile" style="color:#1B7A3B"></i></div>
+          <div class="settings-row-body"><div class="settings-row-label">手机号</div><div class="settings-row-value" id="myPhoneVal">+86 138 **** 8888</div></div>
+          <i class="ti ti-chevron-right settings-row-arrow"></i>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-icon" style="background:#F3E5F9"><i class="ti ti-id-badge" style="color:#7B2FB5"></i></div>
+          <div class="settings-row-body"><div class="settings-row-label">Echo ID</div><div class="settings-row-value">echo_linxiaxia</div></div>
+        </div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-label">偏好</div>
+        <div class="settings-row" onclick="showToast('通知设置')">
+          <div class="settings-row-icon" style="background:#FFF3E3"><i class="ti ti-bell" style="color:#B5680A"></i></div>
+          <div class="settings-row-body"><div class="settings-row-label">通知</div></div>
+          <i class="ti ti-chevron-right settings-row-arrow"></i>
+        </div>
+        <div class="settings-row" onclick="showToast('隐私设置')">
+          <div class="settings-row-icon" style="background:#E3F9F9"><i class="ti ti-lock" style="color:#0A8585"></i></div>
+          <div class="settings-row-body"><div class="settings-row-label">隐私</div></div>
+          <i class="ti ti-chevron-right settings-row-arrow"></i>
+        </div>
+        <div class="settings-row" onclick="openBgPicker('global')">
+          <div class="settings-row-icon" style="background:#E5F9EE"><i class="ti ti-palette" style="color:#1B7A3B"></i></div>
+          <div class="settings-row-body">
+            <div class="settings-row-label">聊天背景</div>
+            <div class="settings-row-value" id="myBgVal">默认（无背景）</div>
+          </div>
+          <i class="ti ti-chevron-right settings-row-arrow"></i>
+        </div>
+      </div>
+      <div class="settings-group" style="padding-bottom:20px">
+        <div class="settings-row" onclick="logout()">
+          <div class="settings-row-icon" style="background:#FDECEA"><i class="ti ti-logout" style="color:var(--danger)"></i></div>
+          <div class="settings-row-body"><div class="settings-row-label" style="color:var(--danger)">退出登录</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Contact Profile overlay ══ -->
+  <div class="overlay" id="contactOverlay" onclick="closeOverlay('contactOverlay',event)">
+    <div class="sheet" onclick="event.stopPropagation()" id="contactSheet">
+      <div class="sheet-header">
+        <h3>联系人资料</h3>
+        <button class="sheet-close" onclick="closeOverlay('contactOverlay')"><i class="ti ti-x"></i></button>
+      </div>
+      <!-- filled dynamically -->
+    </div>
+  </div>
+
+  <!-- ══ Edit bottom sheet ══ -->
+  <div class="bottom-overlay" id="editOverlay" onclick="closeOverlay('editOverlay',event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <h4 id="editSheetTitle">编辑</h4>
+      <div id="editSheetBody"></div>
+      <div class="edit-actions">
+        <button class="btn-ghost" onclick="closeOverlay('editOverlay')">取消</button>
+        <button class="btn-save" onclick="saveEdit()">保存</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══ Background Picker overlay ══ -->
+  <div class="bg-overlay" id="bgOverlay" onclick="closeBgPicker(event)">
+    <div class="bg-sheet" onclick="event.stopPropagation()" id="bgSheet">
+      <div class="bg-sheet-header">
+        <h3 id="bgSheetTitle">聊天背景</h3>
+        <button class="sheet-close" onclick="closeBgPicker()"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="bg-preview-area">
+        <div class="bg-preview-label">预览</div>
+        <div class="bg-preview-box" id="bgPreviewBox">
+          <div class="bg-preview-msg">这是消息气泡预览</div>
+        </div>
+      </div>
+      <div class="bg-section">
+        <div class="bg-section-title">预设颜色</div>
+        <div class="color-swatches" id="colorSwatches"></div>
+      </div>
+      <div class="bg-section" style="padding-top:0">
+        <div class="bg-section-title">自定义背景图</div>
+        <label class="bg-upload-btn" for="bgImgInput">
+          <i class="ti ti-photo-up"></i> 从相册选择图片
+        </label>
+        <input type="file" id="bgImgInput" accept="image/*" style="display:none" onchange="previewBgImage(this)">
+      </div>
+      <div class="bg-scope-note" id="bgScopeNote">此设置将作为默认背景应用于所有对话</div>
+      <div class="bg-actions">
+        <button class="btn-ghost" onclick="closeBgPicker()">取消</button>
+        <button class="btn-save" onclick="applyBg()">应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"><i class="ti ti-check" aria-hidden="true"></i><span id="toastMsg"></span></div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/friend-request.js"></script>
+<script src="js/message-history.js"></script>
+</body>
+</html>

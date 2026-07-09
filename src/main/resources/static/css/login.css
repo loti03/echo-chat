@@ -1,0 +1,724 @@
+/**
+ * login.css - Echo Chat 登录页样式文件
+ * 
+ * 为什么存在？
+ * 1. 登录/注册页面特有的样式，与聊天页面分离
+ * 2. 保持代码模块化，便于维护
+ * 
+ * 属于哪一层？
+ * - 表现层（View层）的页面样式
+ * 
+ * 什么时候用？
+ * - login.html 页面加载时引用
+ * 
+ * 以后负责什么？
+ * - 登录/注册表单样式
+ * - Logo和卡片布局
+ * - Tab切换动画
+ * - 表单验证提示
+ */
+
+/* ============================================
+   页面基础布局
+   ============================================ */
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  background: var(--bg-page);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 主容器 */
+.scene {
+  width: 100%;
+  max-width: 400px;
+  position: relative;
+}
+
+/* ============================================
+   Logo区域
+   ============================================ */
+
+.logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.logo-mark {
+  width: 64px;
+  height: 64px;
+  background: var(--blue);
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.logo-mark svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text-primary);
+}
+
+.logo p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* ============================================
+   卡片容器
+   ============================================ */
+
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 32px 28px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+/* ============================================
+   Tab切换区域
+   ============================================ */
+
+.tabs {
+  display: flex;
+  background: var(--bg-input);
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.tab-indicator {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+  pointer-events: none;
+}
+
+.tab-indicator.right {
+  transform: translateX(100%);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.2s;
+  position: relative;
+  z-index: 1;
+  letter-spacing: -0.1px;
+}
+
+.tab-btn.active {
+  color: var(--text-primary);
+}
+
+/* ============================================
+   面板切换动画
+   ============================================ */
+
+.panels {
+  position: relative;
+  overflow: hidden;
+}
+
+.panel {
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.4,0,0.2,1);
+}
+
+.panel.hidden {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: translateX(40px);
+}
+
+.panel.hidden.left {
+  transform: translateX(-40px);
+}
+
+/* ============================================
+   表单字段
+   ============================================ */
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 7px;
+  letter-spacing: -0.1px;
+}
+
+.field input {
+  width: 100%;
+  height: 48px;
+  background: var(--bg-input);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-input);
+  padding: 0 14px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.18s, background 0.18s;
+  -webkit-appearance: none;
+}
+
+.field input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.field input:focus {
+  border-color: var(--border-focus);
+  background: #fff;
+}
+
+.field input.error {
+  border-color: var(--danger);
+}
+
+/* 字段行（两列布局） */
+.field-row {
+  display: flex;
+  gap: 10px;
+}
+
+.field-row .field {
+  flex: 1;
+}
+
+/* ============================================
+   密码输入框
+   ============================================ */
+
+.pwd-wrap {
+  position: relative;
+}
+
+.pwd-wrap input {
+  padding-right: 44px;
+}
+
+.pwd-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: var(--text-placeholder);
+  transition: color 0.15s;
+  line-height: 0;
+}
+
+.pwd-toggle:hover {
+  color: var(--text-secondary);
+}
+
+.pwd-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ============================================
+   头像上传区域
+   ============================================ */
+
+.avatar-section {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-ring {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+
+.avatar-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--bg-input);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.avatar-preview .avatar-placeholder svg {
+  width: 32px;
+  height: 32px;
+  color: var(--text-placeholder);
+  fill: currentColor;
+}
+
+.avatar-upload-btn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  background: var(--blue);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.avatar-upload-btn:hover {
+  transform: scale(1.08);
+  background: var(--blue-hover);
+}
+
+.avatar-upload-btn svg {
+  width: 12px;
+  height: 12px;
+  stroke: #fff;
+  stroke-width: 2.5;
+  fill: none;
+}
+
+#avatarInput {
+  display: none;
+}
+
+.avatar-info h3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.avatar-info p {
+  font-size: 12px;
+  color: var(--text-placeholder);
+  line-height: 1.5;
+}
+
+/* ============================================
+   性别选择
+   ============================================ */
+
+.gender-group {
+  display: flex;
+  gap: 8px;
+}
+
+.gender-opt {
+  flex: 1;
+  position: relative;
+}
+
+.gender-opt input[type="radio"] {
+  display: none;
+}
+
+.gender-opt label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  border-radius: var(--radius-input);
+  background: var(--bg-input);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.18s;
+  border: 1.5px solid transparent;
+  margin: 0;
+}
+
+.gender-opt label svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.gender-opt input:checked + label {
+  background: var(--blue-light);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+/* ============================================
+   分隔线
+   ============================================ */
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--text-placeholder);
+  font-size: 12px;
+}
+
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 0.5px;
+  background: var(--border);
+}
+
+/* ============================================
+   主按钮
+   ============================================ */
+
+.btn-primary {
+  width: 100%;
+  height: 52px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: -0.2px;
+  transition: background 0.18s, transform 0.12s, opacity 0.18s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn-primary:hover {
+  background: var(--blue-hover);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 加载状态 */
+.btn-primary.loading::after {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================
+   错误提示
+   ============================================ */
+
+.error-msg {
+  font-size: 12px;
+  color: var(--danger);
+  margin-top: 5px;
+  display: none;
+}
+
+.error-msg.show {
+  display: block;
+}
+
+/* ============================================
+   密码强度指示器
+   ============================================ */
+
+.strength-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--bg-input);
+  margin-top: 8px;
+  overflow: hidden;
+  display: none;
+}
+
+.strength-bar.show {
+  display: block;
+}
+
+.strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s, background 0.3s;
+  width: 0;
+}
+
+.strength-label {
+  font-size: 11px;
+  color: var(--text-placeholder);
+  margin-top: 4px;
+  display: none;
+}
+
+.strength-label.show {
+  display: block;
+}
+
+/* ============================================
+   同意条款
+   ============================================ */
+
+.agree-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 4px;
+}
+
+.agree-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+  margin-top: 1px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.agree-row span {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.agree-row a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+/* ============================================
+   底部链接
+   ============================================ */
+
+.foot-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.foot-link a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* ============================================
+   Toast提示（login.html版本）
+   ============================================ */
+
+.toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: rgba(28,28,30,0.92);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+  z-index: 9999;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   章节标题
+   ============================================ */
+
+.section-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--text-placeholder);
+  margin: 20px 0 10px;
+}
+
+/* ============================================
+   简介文本域
+   ============================================ */
+
+.bio-field textarea {
+  width: 100%;
+  min-height: 72px;
+  background: var(--bg-input);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-input);
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--text-primary);
+  outline: none;
+  resize: none;
+  transition: border-color 0.18s, background 0.18s;
+  line-height: 1.5;
+}
+
+.bio-field textarea::placeholder {
+  color: var(--text-placeholder);
+}
+
+.bio-field textarea:focus {
+  border-color: var(--border-focus);
+  background: #fff;
+}
+
+.char-count {
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-placeholder);
+  margin-top: 4px;
+}
+
+/* ============================================
+   忘记密码链接
+   ============================================ */
+
+.forgot {
+  text-align: right;
+  margin-top: -4px;
+  margin-bottom: 8px;
+}
+
+.forgot a {
+  font-size: 13px;
+  color: var(--blue);
+  text-decoration: none;
+}
+
+/* ============================================
+   响应式设计
+   ============================================ */
+
+/* 暗色模式支持 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text-primary: #F2F2F7;
+    --text-secondary: #8E8E93;
+    --text-placeholder: #48484A;
+    --bg-page: #000000;
+    --bg-card: #1C1C1E;
+    --bg-input: #2C2C2E;
+    --border: rgba(255,255,255,0.08);
+    --blue-light: rgba(0,122,255,0.15);
+  }
+
+  .card {
+    box-shadow: 0 2px 20px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(255,255,255,0.06);
+  }
+
+  .tab-indicator {
+    background: #3A3A3C;
+    box-shadow: none;
+  }
+
+  .avatar-upload-btn {
+    border-color: #1C1C1E;
+  }
+
+  .toast {
+    background: rgba(44,44,46,0.96);
+  }
+}
+
+/* 小屏幕适配 */
+@media (max-width: 430px) {
+  .card {
+    padding: 24px 20px;
+  }
+
+  .logo {
+    margin-bottom: 24px;
+  }
+
+  .field-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}

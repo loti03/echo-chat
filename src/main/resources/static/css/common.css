@@ -1,0 +1,101 @@
+/**
+ * common.css - Echo Chat 公共样式文件
+ * 
+ * 为什么存在？
+ * 1. 多个页面都需要使用相同的CSS样式，避免代码重复
+ * 2. 统一管理全局CSS变量，方便修改和维护
+ * 
+ * 属于哪一层？
+ * - 表现层（View层）的公共资源
+ * 
+ * 什么时候用？
+ * - 所有HTML页面都会引用这个文件
+ * 
+ * 以后负责什么？
+ * - CSS变量定义（颜色、间距、圆角等）
+ * - 基础样式重置
+ * - 公共组件样式（Toast提示等）
+ */
+
+/* ============================================
+   1. CSS变量定义（Design Tokens）
+   作用：定义全局可复用的样式值，便于主题统一和修改
+   ============================================ */
+
+:root {
+  /* 主色调 */
+  --blue: #007AFF;
+  --blue-hover: #0063CC;
+  --blue-light: rgba(0,122,255,0.10);
+  
+  /* 文字颜色 */
+  --text-primary: #1C1C1E;
+  --text-secondary: #6E6E73;
+  --text-placeholder: #AEAEB2;
+  
+  /* 背景颜色 */
+  --bg-page: #F2F2F7;
+  --bg-card: #FFFFFF;
+  --bg-input: #F2F2F7;
+  
+  /* 边框颜色 */
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.13);
+  
+  /* 状态颜色 */
+  --danger: #FF3B30;
+  --success: #34C759;
+  
+  /* 圆角半径 */
+  --radius-lg: 18px;
+  --radius-md: 12px;
+}
+
+
+/* ============================================
+   2. 基础样式重置
+   作用：消除浏览器默认样式，保证跨浏览器一致性
+   ============================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;  /* 让width/height包含padding和border */
+  margin: 0;               /* 消除默认外边距 */
+  padding: 0;              /* 消除默认内边距 */
+}
+
+
+/* ============================================
+   3. Toast 提示组件
+   作用：显示临时性操作反馈信息
+   使用场景：操作成功、失败、警告等提示
+   ============================================ */
+
+.toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);  /* 默认隐藏在上方 */
+  background: rgba(28,28,30,0.92);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: transform 0.28s cubic-bezier(.4,0,.2,1);  /* 滑动动画 */
+  z-index: 999;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(10px);  /* 背景模糊效果 */
+}
+
+/* Toast 显示状态 */
+.toast.show {
+  transform: translateX(-50%) translateY(0);  /* 滑入视图 */
+}
+
+/* index.html 中的Toast样式（带图标） */
+#toast i {
+  font-size: 14px;
+}
